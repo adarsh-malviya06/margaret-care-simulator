@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe7">
+  <title>Margaret – Care Conversation Simulator</title>
+  <link rel="stylesheet" href="/app/style.css">
+  <script src="/app/script.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="page-header">
+      <div class="brand-mark" aria-hidden="true">M</div>
+      <div>
+        <p class="eyebrow">Communication practice</p>
+        <h1>Margaret – Care Conversation Simulator</h1>
+        <p class="intro">Talk with Margaret, an older resident who feels unsure about showering. Take your time, listen, and offer choices.</p>
+      </div>
+    </header>
+
+    <section class="conversation-card" aria-label="Conversation with Margaret">
+      <div class="conversation-topline">
+        <div class="resident">
+          <div class="resident-avatar" aria-hidden="true">M</div>
+          <div><strong>Margaret</strong><span>Care home resident</span></div>
+        </div>
+        <span class="session-indicator"><span class="status-dot"></span><span id="session-label">Session active</span></span>
+      </div>
+
+      <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="message-row margaret-row">
+          <div class="message-avatar" aria-hidden="true">M</div>
+          <p class="bubble margaret-bubble">Oh, hello. I’m not sure about having a shower just now. The water can feel so cold.</p>
+        </div>
+      </div>
+
+      <div id="alert" class="alert" role="alert" hidden></div>
+      <div id="feedback-panel" class="feedback-panel" aria-live="polite" hidden>
+        <div class="feedback-heading"><div><p class="eyebrow">Session reflection</p><h2>Feedback</h2></div><span class="feedback-mark" aria-hidden="true">✓</span></div>
+        <div id="feedback-content"></div>
+      </div>
+
+      <form id="chat-form" class="composer">
+        <label class="sr-only" for="message-input">Your message to Margaret</label>
+        <textarea id="message-input" rows="1" maxlength="1000" placeholder="Write a message…" required></textarea>
+        <div class="composer-actions">
+          <div class="voice-area">
+            <button id="mic-button" class="button button-quiet mic-button" type="button" aria-label="Start voice input" title="Start voice input"><span aria-hidden="true">●</span> Speak</button>
+            <span id="voice-status" class="voice-status" aria-live="polite">Voice input ready</span>
+          </div>
+          <button id="send-button" class="button button-primary" type="submit">Send <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+      <div class="card-footer">
+        <p>Practice at your own pace. A conversation is not consent.</p>
+        <div class="footer-actions">
+          <button id="end-button" class="button button-quiet" type="button">End session</button>
+          <button id="new-button" class="button button-outline" type="button">New session</button>
+        </div>
+      </div>
+    </section>
+    <footer class="page-footer">For training use · If someone is in immediate danger, call 112.</footer>
+  </main>
+</body>
+</html>
