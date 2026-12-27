@@ -10,6 +10,7 @@ const alertBox = document.querySelector("#alert");
 const feedbackPanel = document.querySelector("#feedback-panel");
 const feedbackContent = document.querySelector("#feedback-content");
 const sessionLabel = document.querySelector("#session-label");
+const residentAvatar = document.querySelector(".resident-avatar");
 
 let sessionId = crypto.randomUUID();
 let waiting = false;
@@ -18,6 +19,7 @@ let ended = false;
 let recording = false;
 let speaking = false;
 let recognition = null;
+let activeUtterance = null;
 
 function updateControls() {
   const locked = waiting || paused || ended;
@@ -81,27 +83,39 @@ function stopRecognition() {
   micButton.title = "Start voice input";
 }
 
+function cancelSpeech() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  activeUtterance = null;
+  speaking = false;
+  residentAvatar.classList.remove("talking");
+}
+
+function finishSpeech(utterance, failed = false) {
+  if (activeUtterance !== utterance) return;
+  activeUtterance = null;
+  speaking = false;
+  residentAvatar.classList.remove("talking");
+  if (failed) voiceStatus.textContent = "Voice playback is unavailable; you can keep typing.";
+  else if (recognition) voiceStatus.textContent = "Voice input ready";
+  updateControls();
+}
+
 function speakReply(text) {
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
   stopRecognition();
-  window.speechSynthesis.cancel();
+  cancelSpeech();
   const utterance = new SpeechSynthesisUtterance(text);
+  activeUtterance = utterance;
   utterance.lang = "en-IN";
   utterance.onstart = () => {
+    if (activeUtterance !== utterance) return;
     speaking = true;
+    residentAvatar.classList.add("talking");
     voiceStatus.textContent = "Margaret is speaking";
     updateControls();
   };
-  utterance.onend = () => {
-    speaking = false;
-    voiceStatus.textContent = recognition ? "Voice input ready" : voiceStatus.textContent;
-    updateControls();
-  };
-  utterance.onerror = () => {
-    speaking = false;
-    voiceStatus.textContent = "Voice playback is unavailable; you can keep typing.";
-    updateControls();
-  };
+  utterance.onend = () => finishSpeech(utterance);
+  utterance.onerror = () => finishSpeech(utterance, true);
   window.speechSynthesis.speak(utterance);
 }
 
@@ -126,8 +140,7 @@ async function sendMessage(text = messageInput.value) {
 
     if (result.escalated) {
       paused = true;
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      speaking = false;
+      cancelSpeech();
       showAlert(result.response, true);
       voiceStatus.textContent = "Roleplay paused. Start a new session to continue.";
     } else {
@@ -192,8 +205,7 @@ function renderFeedback(feedback) {
 async function endSession() {
   if (waiting || ended) return;
   stopRecognition();
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  speaking = false;
+  cancelSpeech();
   waiting = true;
   updateControls();
   showAlert("");
@@ -218,7 +230,7 @@ async function endSession() {
 function newSession() {
   if (waiting) return;
   stopRecognition();
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  cancelSpeech();
   sessionId = crypto.randomUUID();
   waiting = false;
   paused = false;
@@ -306,6 +318,7 @@ messageInput.addEventListener("keydown", (event) => {
 });
 micButton.addEventListener("click", () => {
   if (!recognition || waiting || paused || ended || speaking) return;
+  residentAvatar.classList.remove("talking");
   if (recording) stopRecognition();
   else {
     voiceStatus.textContent = "Starting microphone…";
